@@ -16,8 +16,7 @@ interface Props {
 }
 
 export function PagesControls({ editor }: Props) {
-  const pagesStorage = (editor?.storage as Record<string, unknown> | undefined)
-    ?.pages as { pageFormat: PageFormat; zoom: number } | undefined;
+  const pagesStorage = editor?.storage.pages;
 
   const [pageFormat, setPageFormat] = useState<PageFormatPreset>(
     typeof pagesStorage?.pageFormat === "string" ? pagesStorage.pageFormat : "A4",
@@ -44,6 +43,22 @@ export function PagesControls({ editor }: Props) {
   const handlePageBreak = useCallback(() => {
     editor?.chain().focus().insertPageBreak().run();
   }, [editor]);
+
+  const handleToggleHeader = useCallback(() => {
+    if (pagesStorage?.activeEditorType === "header") {
+      editor?.commands.closeHeaderEditor();
+    } else {
+      editor?.commands.openHeaderEditor({ pageNumber: 1 });
+    }
+  }, [editor, pagesStorage?.activeEditorType]);
+
+  const handleToggleFooter = useCallback(() => {
+    if (pagesStorage?.activeEditorType === "footer") {
+      editor?.commands.closeFooterEditor();
+    } else {
+      editor?.commands.openFooterEditor({ pageNumber: 1 });
+    }
+  }, [editor, pagesStorage?.activeEditorType]);
 
   return (
     <div className={styles.pagesControls}>
@@ -99,6 +114,28 @@ export function PagesControls({ editor }: Props) {
           +
         </button>
       </div>
+
+      <button
+        type="button"
+        className={`${styles.toolButton} ${
+          pagesStorage?.activeEditorType === "header" ? styles.toolButtonActive : ""
+        }`}
+        onClick={handleToggleHeader}
+        title="Edit page header"
+      >
+        Header
+      </button>
+
+      <button
+        type="button"
+        className={`${styles.toolButton} ${
+          pagesStorage?.activeEditorType === "footer" ? styles.toolButtonActive : ""
+        }`}
+        onClick={handleToggleFooter}
+        title="Edit page footer"
+      >
+        Footer
+      </button>
 
       <button
         type="button"

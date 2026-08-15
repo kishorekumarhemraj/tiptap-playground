@@ -1,5 +1,6 @@
 import type { EditorExtensionModule } from "../../core/types";
 import { PageKit } from "@tiptap-pro/extension-pages-pagekit";
+import { IconPageHeader, IconPageFooter } from "../../react/icons";
 
 /**
  * Integrates TipTap Pro's PageKit (Pages + TableKit + PageBreak) into the
@@ -24,5 +25,39 @@ export const pagesModule: EditorExtensionModule = {
       table: { table: {}, tableCell: {}, tableHeader: {}, tableRow: {} },
       pagebreak: { label: "Page break", nextNodeType: "paragraph", HTMLAttributes: {} },
     }),
+  ],
+
+  toolbar: () => [
+    { kind: "divider", id: "pages-header-footer-divider" },
+    {
+      kind: "button",
+      id: "pages-edit-header",
+      label: "Header",
+      title: "Edit page header",
+      icon: IconPageHeader(),
+      isActive: (editor) => editor.storage.pages?.activeEditorType === "header",
+      onRun: (editor) => {
+        if (editor.storage.pages?.activeEditorType === "header") {
+          editor.commands.closeHeaderEditor();
+        } else {
+          editor.commands.openHeaderEditor({ pageNumber: 1 });
+        }
+      },
+    },
+    {
+      kind: "button",
+      id: "pages-edit-footer",
+      label: "Footer",
+      title: "Edit page footer",
+      icon: IconPageFooter(),
+      isActive: (editor) => editor.storage.pages?.activeEditorType === "footer",
+      onRun: (editor) => {
+        if (editor.storage.pages?.activeEditorType === "footer") {
+          editor.commands.closeFooterEditor();
+        } else {
+          editor.commands.openFooterEditor({ pageNumber: 1 });
+        }
+      },
+    },
   ],
 };

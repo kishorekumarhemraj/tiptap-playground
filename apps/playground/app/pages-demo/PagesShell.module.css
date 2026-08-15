@@ -135,6 +135,12 @@
   border-color: var(--border-strong);
 }
 
+.controlButtonActive {
+  background: var(--accent-subtle, #e0e7ff);
+  border-color: var(--accent, #6366f1);
+  color: var(--accent, #6366f1);
+}
+
 .ghostButton {
   appearance: none;
   border: none;

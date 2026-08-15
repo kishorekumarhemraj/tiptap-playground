@@ -3,7 +3,7 @@
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { PageKit } from "@tiptap-playground/editor";
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import type { JSONContent } from "@tiptap/core";
 import styles from "./PagesShell.module.css";
 
@@ -102,6 +102,36 @@ export function PagesShell() {
     editor?.chain().focus().insertPageBreak().run();
   }, [editor]);
 
+  // Re-render on transactions so the header/footer active-state highlight
+  // (driven by editor.storage.pages.activeEditorType) stays in sync.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!editor) return;
+    const update = () => setTick((t) => t + 1);
+    editor.on("transaction", update);
+    return () => {
+      editor.off("transaction", update);
+    };
+  }, [editor]);
+
+  const activeEditorType = editor?.storage.pages?.activeEditorType;
+
+  const handleToggleHeader = useCallback(() => {
+    if (editor?.storage.pages?.activeEditorType === "header") {
+      editor.commands.closeHeaderEditor();
+    } else {
+      editor?.commands.openHeaderEditor({ pageNumber: 1 });
+    }
+  }, [editor]);
+
+  const handleToggleFooter = useCallback(() => {
+    if (editor?.storage.pages?.activeEditorType === "footer") {
+      editor.commands.closeFooterEditor();
+    } else {
+      editor?.commands.openFooterEditor({ pageNumber: 1 });
+    }
+  }, [editor]);
+
   const handleClearStorage = useCallback(() => {
     try {
       localStorage.removeItem(CONTENT_KEY);
@@ -169,6 +199,28 @@ export function PagesShell() {
               +
             </button>
           </div>
+
+          {/* Header / footer */}
+          <button
+            type="button"
+            className={`${styles.controlButton} ${
+              activeEditorType === "header" ? styles.controlButtonActive : ""
+            }`}
+            onClick={handleToggleHeader}
+            title="Edit page header"
+          >
+            Header
+          </button>
+          <button
+            type="button"
+            className={`${styles.controlButton} ${
+              activeEditorType === "footer" ? styles.controlButtonActive : ""
+            }`}
+            onClick={handleToggleFooter}
+            title="Edit page footer"
+          >
+            Footer
+          </button>
 
           {/* Page break */}
           <button

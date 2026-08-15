@@ -260,6 +260,24 @@ export function IconPageBreak() {
   );
 }
 
+export function IconPageHeader() {
+  return (
+    <svg {...base}>
+      <rect x="2" y="2" width="12" height="12" rx="1" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M4 5.5h8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function IconPageFooter() {
+  return (
+    <svg {...base}>
+      <rect x="2" y="2" width="12" height="12" rx="1" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M4 10.5h8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function IconUndo() {
   return (
     <svg {...base}>
