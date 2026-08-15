@@ -3,11 +3,11 @@
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { PageKit } from "@tiptap-playground/editor";
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import type { JSONContent } from "@tiptap/core";
 import styles from "./PagesShell.module.css";
 
-const PAGE_FORMATS = ["A4", "Letter", "A3", "A5", "Legal"] as const;
+const PAGE_FORMATS = ["A4", "Letter", "A3", "A5", "Legal", "Tabloid"] as const;
 type PageFormatName = (typeof PAGE_FORMATS)[number];
 
 const CONTENT_KEY = "tiptap-pages-demo:v1";
@@ -62,16 +62,14 @@ export function PagesShell() {
       PageKit.configure({
         pages: {
           pageFormat: "A4",
-          headerHeight: 60,
-          footerHeight: 60,
-          pageGap: 40,
           header: "",
           footer: "Page {page} of {total}",
+          pageGap: 40,
           pageGapBackground: "#f1f1ef",
           zoom: 1,
-          margin: { top: 60, right: 80, bottom: 60, left: 80 },
         },
-        pagebreak: { label: "Page break" },
+        table: { table: {}, tableCell: {}, tableHeader: {}, tableRow: {} },
+        pagebreak: { label: "Page break", nextNodeType: "paragraph", HTMLAttributes: {} },
       }),
     ],
     content: initialContentRef.current,
@@ -101,7 +99,37 @@ export function PagesShell() {
   );
 
   const handlePageBreak = useCallback(() => {
-    editor?.chain().focus().setPageBreak().run();
+    editor?.chain().focus().insertPageBreak().run();
+  }, [editor]);
+
+  // Re-render on transactions so the header/footer active-state highlight
+  // (driven by editor.storage.pages.activeEditorType) stays in sync.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!editor) return;
+    const update = () => setTick((t) => t + 1);
+    editor.on("transaction", update);
+    return () => {
+      editor.off("transaction", update);
+    };
+  }, [editor]);
+
+  const activeEditorType = editor?.storage.pages?.activeEditorType;
+
+  const handleToggleHeader = useCallback(() => {
+    if (editor?.storage.pages?.activeEditorType === "header") {
+      editor.commands.closeHeaderEditor();
+    } else {
+      editor?.commands.openHeaderEditor({ pageNumber: 1 });
+    }
+  }, [editor]);
+
+  const handleToggleFooter = useCallback(() => {
+    if (editor?.storage.pages?.activeEditorType === "footer") {
+      editor.commands.closeFooterEditor();
+    } else {
+      editor?.commands.openFooterEditor({ pageNumber: 1 });
+    }
   }, [editor]);
 
   const handleClearStorage = useCallback(() => {
@@ -171,6 +199,28 @@ export function PagesShell() {
               +
             </button>
           </div>
+
+          {/* Header / footer */}
+          <button
+            type="button"
+            className={`${styles.controlButton} ${
+              activeEditorType === "header" ? styles.controlButtonActive : ""
+            }`}
+            onClick={handleToggleHeader}
+            title="Edit page header"
+          >
+            Header
+          </button>
+          <button
+            type="button"
+            className={`${styles.controlButton} ${
+              activeEditorType === "footer" ? styles.controlButtonActive : ""
+            }`}
+            onClick={handleToggleFooter}
+            title="Edit page footer"
+          >
+            Footer
+          </button>
 
           {/* Page break */}
           <button

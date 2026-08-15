@@ -1,0 +1,53 @@
+{
+  "name": "@tiptap-pro/extension-pages-pagekit",
+  "version": "0.1.9",
+  "private": true,
+  "description": "PageKit extension for tiptap",
+  "keywords": [
+    "tiptap",
+    "tiptap extension"
+  ],
+  "homepage": "https://tiptap.dev",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/ueberdosis"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "LICENSE.md"
+  ],
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": {
+        "import": "./dist/index.d.ts",
+        "require": "./dist/index.d.cts"
+      },
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "publishConfig": {
+    "registry": "https://registry.tiptap.dev"
+  },
+  "dependencies": {
+    "@tiptap-pro/extension-pagebreak": "^0.3.0",
+    "@tiptap-pro/extension-pages": "^0.27.0",
+    "@tiptap-pro/extension-pages-tablekit": "^0.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1"
+  },
+  "peerDependencies": {
+    "@tiptap/core": "^3.4.3",
+    "@tiptap/pm": "^3.4.3"
+  },
+  "scripts": {
+    "build": "tsup"
+  }
+}

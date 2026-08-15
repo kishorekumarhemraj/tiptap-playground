@@ -103,3 +103,32 @@
   background: var(--bg-muted, #f4f4f2);
   border-color: var(--border-strong, #d0cec8);
 }
+
+.toolButton {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border, #e8e8e5);
+  border-radius: var(--radius-md, 6px);
+  background: var(--bg-subtle, #f1f1ef);
+  color: var(--fg, #1a1a1a);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.toolButton:hover {
+  background: var(--bg-muted, #f4f4f2);
+  border-color: var(--border-strong, #d0cec8);
+}
+
+.toolButtonActive {
+  background: var(--accent-subtle, #e0e7ff);
+  border-color: var(--accent, #6366f1);
+  color: var(--accent, #6366f1);
+}

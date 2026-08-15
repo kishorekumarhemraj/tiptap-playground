@@ -4,7 +4,7 @@ import styles from "./page.module.css";
 export const metadata = {
   title: "Pages Demo — TipTap Playground",
   description:
-    "Paginated document layout with TipTap PageKit: A4/Letter pages, headers, footers, zoom, and page breaks.",
+    "Paginated document layout with TipTap Pro's PageKit: A4/Letter pages, headers, footers, zoom, page-aware tables, and page breaks.",
 };
 
 export default function PagesPage() {
@@ -12,13 +12,13 @@ export default function PagesPage() {
     <div className={styles.main}>
       <header className={styles.hero}>
         <div className={styles.heroInner}>
-          <div className={styles.badge}>@tiptap-playground/editor · PageKit</div>
+          <div className={styles.badge}>@tiptap-pro/extension-pages-pagekit</div>
           <h1 className={styles.title}>Pages Demo</h1>
           <p className={styles.subtitle}>
-            Paginated document layout powered by our open-source{" "}
+            Paginated document layout powered by TipTap Pro&apos;s{" "}
             <code>PageKit</code> extension — A4/Letter/Legal pages with
-            configurable margins, headers, footers, zoom, and explicit page
-            breaks. No commercial license required.
+            configurable margins, headers, footers, zoom, page-aware tables,
+            and explicit page breaks. Requires a TipTap Pro license.
           </p>
         </div>
       </header>
@@ -30,8 +30,7 @@ export default function PagesPage() {
       </div>
 
       <footer className={styles.footer}>
-        Open-source · MIT License · Extension in{" "}
-        <code>packages/editor/src/extensions/pages</code>
+        TipTap Pro · Vendored in <code>pro/extension-pages-pagekit</code>
       </footer>
     </div>
   );

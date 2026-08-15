@@ -1,0 +1,55 @@
+{
+  "name": "@tiptap-pro/extension-pages",
+  "version": "0.27.2",
+  "private": true,
+  "description": "Pages extension for tiptap",
+  "keywords": [
+    "tiptap",
+    "tiptap extension"
+  ],
+  "homepage": "https://tiptap.dev",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/ueberdosis"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "LICENSE.md"
+  ],
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": {
+        "import": "./dist/index.d.ts",
+        "require": "./dist/index.d.cts"
+      },
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "publishConfig": {
+    "registry": "https://registry.tiptap.dev"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.6.13"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1",
+    "vitest": "^4.1.8",
+    "@tiptap-pro/extension-convert-kit": "^0.5.2"
+  },
+  "peerDependencies": {
+    "@tiptap/core": "^3.4.3",
+    "@tiptap/pm": "^3.4.3",
+    "@tiptap-pro/extension-convert-kit": "0.5.2"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test:unit": "vitest run"
+  }
+}

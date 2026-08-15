@@ -5,7 +5,10 @@ import type { Editor } from "@tiptap/react";
 import type { PageFormat } from "../extensions/pages";
 import styles from "./PagesControls.module.css";
 
-const PAGE_FORMATS: PageFormat[] = ["A4", "Letter", "A3", "A5", "Legal"];
+/** Built-in preset keys only — excludes the CustomPageFormat object variant of PageFormat. */
+type PageFormatPreset = "A4" | "Letter" | "A3" | "A5" | "Legal" | "Tabloid";
+
+const PAGE_FORMATS: PageFormatPreset[] = ["A4", "Letter", "A3", "A5", "Legal", "Tabloid"];
 const ZOOM_PRESETS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 interface Props {
@@ -13,16 +16,15 @@ interface Props {
 }
 
 export function PagesControls({ editor }: Props) {
-  const pagesStorage = (editor?.storage as Record<string, unknown> | undefined)
-    ?.pages as { pageFormat: PageFormat; zoom: number } | undefined;
+  const pagesStorage = editor?.storage.pages;
 
-  const [pageFormat, setPageFormat] = useState<PageFormat>(
-    pagesStorage?.pageFormat ?? "A4",
+  const [pageFormat, setPageFormat] = useState<PageFormatPreset>(
+    typeof pagesStorage?.pageFormat === "string" ? pagesStorage.pageFormat : "A4",
   );
   const [zoom, setZoom] = useState(pagesStorage?.zoom ?? 1);
 
   const handleSetPageFormat = useCallback(
-    (fmt: PageFormat) => {
+    (fmt: PageFormatPreset) => {
       setPageFormat(fmt);
       editor?.commands.setPageFormat(fmt);
     },
@@ -39,8 +41,24 @@ export function PagesControls({ editor }: Props) {
   );
 
   const handlePageBreak = useCallback(() => {
-    editor?.chain().focus().setPageBreak().run();
+    editor?.chain().focus().insertPageBreak().run();
   }, [editor]);
+
+  const handleToggleHeader = useCallback(() => {
+    if (pagesStorage?.activeEditorType === "header") {
+      editor?.commands.closeHeaderEditor();
+    } else {
+      editor?.commands.openHeaderEditor({ pageNumber: 1 });
+    }
+  }, [editor, pagesStorage?.activeEditorType]);
+
+  const handleToggleFooter = useCallback(() => {
+    if (pagesStorage?.activeEditorType === "footer") {
+      editor?.commands.closeFooterEditor();
+    } else {
+      editor?.commands.openFooterEditor({ pageNumber: 1 });
+    }
+  }, [editor, pagesStorage?.activeEditorType]);
 
   return (
     <div className={styles.pagesControls}>
@@ -49,7 +67,7 @@ export function PagesControls({ editor }: Props) {
         <select
           className={styles.select}
           value={pageFormat}
-          onChange={(e) => handleSetPageFormat(e.target.value as PageFormat)}
+          onChange={(e) => handleSetPageFormat(e.target.value as PageFormatPreset)}
         >
           {PAGE_FORMATS.map((fmt) => (
             <option key={fmt} value={fmt}>
@@ -96,6 +114,28 @@ export function PagesControls({ editor }: Props) {
           +
         </button>
       </div>
+
+      <button
+        type="button"
+        className={`${styles.toolButton} ${
+          pagesStorage?.activeEditorType === "header" ? styles.toolButtonActive : ""
+        }`}
+        onClick={handleToggleHeader}
+        title="Edit page header"
+      >
+        Header
+      </button>
+
+      <button
+        type="button"
+        className={`${styles.toolButton} ${
+          pagesStorage?.activeEditorType === "footer" ? styles.toolButtonActive : ""
+        }`}
+        onClick={handleToggleFooter}
+        title="Edit page footer"
+      >
+        Footer
+      </button>
 
       <button
         type="button"

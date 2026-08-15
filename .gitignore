@@ -1,3 +1,5 @@
+**/.DS_Store
+
 # Logs
 logs
 *.log
@@ -81,6 +83,8 @@ out
 # Nuxt.js build / generate output
 .nuxt
 dist
+# Vendored pre-built packages — dist is the actual published payload
+!pro/*/dist
 
 # Gatsby files
 .cache/
