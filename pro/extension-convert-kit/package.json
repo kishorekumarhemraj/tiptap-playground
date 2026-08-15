@@ -1,0 +1,83 @@
+{
+  "name": "@tiptap-pro/extension-convert-kit",
+  "version": "0.5.2",
+  "private": true,
+  "description": "ConvertKit extension for Tiptap \u2014 bundles all extensions needed for DOCX import",
+  "keywords": [
+    "tiptap",
+    "tiptap extension"
+  ],
+  "homepage": "https://tiptap.dev",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/ueberdosis"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "LICENSE.md"
+  ],
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": {
+        "import": "./dist/index.d.ts",
+        "require": "./dist/index.d.cts"
+      },
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./table-kit": {
+      "types": {
+        "import": "./dist/table-kit/index.d.ts",
+        "require": "./dist/table-kit/index.d.cts"
+      },
+      "import": "./dist/table-kit/index.js",
+      "require": "./dist/table-kit/index.cjs"
+    }
+  },
+  "publishConfig": {
+    "registry": "https://registry.tiptap.dev"
+  },
+  "dependencies": {
+    "@tiptap-pro/extension-pagebreak": "0.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1"
+  },
+  "peerDependencies": {
+    "@tiptap/core": "^3.4.3",
+    "@tiptap/extension-blockquote": "^3.4.3",
+    "@tiptap/extension-bold": "^3.4.3",
+    "@tiptap/extension-code": "^3.4.3",
+    "@tiptap/extension-code-block": "^3.4.3",
+    "@tiptap/extension-document": "^3.4.3",
+    "@tiptap/extension-hard-break": "^3.4.3",
+    "@tiptap/extension-heading": "^3.4.3",
+    "@tiptap/extension-highlight": "^3.4.3",
+    "@tiptap/extension-horizontal-rule": "^3.4.3",
+    "@tiptap/extension-image": "^3.4.3",
+    "@tiptap/extension-italic": "^3.4.3",
+    "@tiptap/extension-link": "^3.4.3",
+    "@tiptap/extension-list": "^3.4.3",
+    "@tiptap/extension-paragraph": "^3.4.3",
+    "@tiptap/extension-strike": "^3.4.3",
+    "@tiptap/extension-subscript": "^3.4.3",
+    "@tiptap/extension-superscript": "^3.4.3",
+    "@tiptap/extension-table": "^3.4.3",
+    "@tiptap/extension-text": "^3.4.3",
+    "@tiptap/extension-text-align": "^3.4.3",
+    "@tiptap/extension-text-style": "^3.4.3",
+    "@tiptap/extension-underline": "^3.4.3",
+    "@tiptap/extensions": "^3.4.3",
+    "@tiptap/pm": "^3.4.3"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test:unit": "vitest run"
+  }
+}

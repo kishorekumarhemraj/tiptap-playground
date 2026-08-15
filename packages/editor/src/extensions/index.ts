@@ -78,11 +78,11 @@ export {
   TEMPLATE_GUARD_BYPASS_META,
 } from "./template-guard";
 
-export { PageBreakNode, exportToWord } from "./word-export";
+export { exportToWord } from "./word-export";
 export type { WordExportOptions } from "./word-export";
 
-export { PageBreak, Pages, PageKit } from "./pages";
-export type { PageFormat, PagesOptions, PagesMargin, PagesStorage, PageKitOptions } from "./pages";
+export { PageBreak, Pages, PageKit, TableKit } from "./pages";
+export type { PageFormat, PagesOptions, PagesStorage, PagesHeaderFooter, PageBreakOptions } from "./pages";
 
 export { CommentsExtension, CommentMark } from "./comments";
 export { Column, ColumnList, ColumnResizeExtension } from "./multi-column";

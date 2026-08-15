@@ -5,7 +5,10 @@ import type { Editor } from "@tiptap/react";
 import type { PageFormat } from "../extensions/pages";
 import styles from "./PagesControls.module.css";
 
-const PAGE_FORMATS: PageFormat[] = ["A4", "Letter", "A3", "A5", "Legal"];
+/** Built-in preset keys only — excludes the CustomPageFormat object variant of PageFormat. */
+type PageFormatPreset = "A4" | "Letter" | "A3" | "A5" | "Legal" | "Tabloid";
+
+const PAGE_FORMATS: PageFormatPreset[] = ["A4", "Letter", "A3", "A5", "Legal", "Tabloid"];
 const ZOOM_PRESETS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 interface Props {
@@ -16,13 +19,13 @@ export function PagesControls({ editor }: Props) {
   const pagesStorage = (editor?.storage as Record<string, unknown> | undefined)
     ?.pages as { pageFormat: PageFormat; zoom: number } | undefined;
 
-  const [pageFormat, setPageFormat] = useState<PageFormat>(
-    pagesStorage?.pageFormat ?? "A4",
+  const [pageFormat, setPageFormat] = useState<PageFormatPreset>(
+    typeof pagesStorage?.pageFormat === "string" ? pagesStorage.pageFormat : "A4",
   );
   const [zoom, setZoom] = useState(pagesStorage?.zoom ?? 1);
 
   const handleSetPageFormat = useCallback(
-    (fmt: PageFormat) => {
+    (fmt: PageFormatPreset) => {
       setPageFormat(fmt);
       editor?.commands.setPageFormat(fmt);
     },
@@ -39,7 +42,7 @@ export function PagesControls({ editor }: Props) {
   );
 
   const handlePageBreak = useCallback(() => {
-    editor?.chain().focus().setPageBreak().run();
+    editor?.chain().focus().insertPageBreak().run();
   }, [editor]);
 
   return (
@@ -49,7 +52,7 @@ export function PagesControls({ editor }: Props) {
         <select
           className={styles.select}
           value={pageFormat}
-          onChange={(e) => handleSetPageFormat(e.target.value as PageFormat)}
+          onChange={(e) => handleSetPageFormat(e.target.value as PageFormatPreset)}
         >
           {PAGE_FORMATS.map((fmt) => (
             <option key={fmt} value={fmt}>

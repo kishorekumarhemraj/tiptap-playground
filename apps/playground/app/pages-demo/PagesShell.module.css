@@ -166,9 +166,9 @@
 }
 
 /*
- * Our Pages extension adds .tpe-pages-editor to the ProseMirror element
- * and handles width/padding/shadow via CSS custom properties. We only
- * add base typography here — nothing that conflicts with the page layout.
+ * TipTap Pro's Pages extension injects its own page/header/footer/gap
+ * layout styles at runtime. We only add base typography here — nothing
+ * that conflicts with the page layout.
  */
 .editorContent :global(.ProseMirror) {
   outline: none;

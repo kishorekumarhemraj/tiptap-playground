@@ -40,6 +40,11 @@ apps/playground/          — Next.js 15 demo wiring the library to localStorage
     editor/               — EditorShell, ModeBanner, PermissionToast, FieldRenderer
     pages-demo/           — PagesShell (Word-like page layout demo)
 
+pro/                       — Vendored TipTap Pro packages (workspace:* deps, requires a
+                              commercial license): extension-pages, extension-pagebreak,
+                              extension-pages-pagekit, extension-pages-tablekit,
+                              extension-convert-kit (transitive dep of extension-pages)
+
 docs/
   requirements.md         — Canonical product requirements (READ THIS FIRST)
   design-gap.md           — UX gap analysis (open issues with priority)
@@ -78,7 +83,7 @@ docs/
 | Track changes | `extensions/track-changes` | ✅ Done | Insertion/deletion marks, accept/reject, audit |
 | Versioning | `extensions/versioning` | ✅ Done | Snapshot/restore/delete |
 | Diff view | `extensions/diff-view` | ✅ Done | Side-by-side block diff |
-| Pages | `extensions/pages` | ✅ Done | A4 page canvases |
+| Pages | `extensions/pages` | ✅ Done | TipTap Pro PageKit (Pages + TableKit + PageBreak), vendored in `pro/` — requires a commercial license |
 | Word export | `extensions/word-export` | ✅ Done | .docx via `docx` library |
 | **Comments** | `extensions/comments` | ❌ **Not implemented** | REQ-CM-01 to REQ-CM-10 |
 | **PDF export** | `extensions/pdf-export` | ❌ **Not implemented** | REQ-EX-02 |

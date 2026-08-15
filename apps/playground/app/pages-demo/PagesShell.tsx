@@ -7,7 +7,7 @@ import { useState, useRef, useCallback } from "react";
 import type { JSONContent } from "@tiptap/core";
 import styles from "./PagesShell.module.css";
 
-const PAGE_FORMATS = ["A4", "Letter", "A3", "A5", "Legal"] as const;
+const PAGE_FORMATS = ["A4", "Letter", "A3", "A5", "Legal", "Tabloid"] as const;
 type PageFormatName = (typeof PAGE_FORMATS)[number];
 
 const CONTENT_KEY = "tiptap-pages-demo:v1";
@@ -62,16 +62,14 @@ export function PagesShell() {
       PageKit.configure({
         pages: {
           pageFormat: "A4",
-          headerHeight: 60,
-          footerHeight: 60,
-          pageGap: 40,
           header: "",
           footer: "Page {page} of {total}",
+          pageGap: 40,
           pageGapBackground: "#f1f1ef",
           zoom: 1,
-          margin: { top: 60, right: 80, bottom: 60, left: 80 },
         },
-        pagebreak: { label: "Page break" },
+        table: { table: {}, tableCell: {}, tableHeader: {}, tableRow: {} },
+        pagebreak: { label: "Page break", nextNodeType: "paragraph", HTMLAttributes: {} },
       }),
     ],
     content: initialContentRef.current,
@@ -101,7 +99,7 @@ export function PagesShell() {
   );
 
   const handlePageBreak = useCallback(() => {
-    editor?.chain().focus().setPageBreak().run();
+    editor?.chain().focus().insertPageBreak().run();
   }, [editor]);
 
   const handleClearStorage = useCallback(() => {

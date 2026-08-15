@@ -1,31 +1,28 @@
 import type { EditorExtensionModule } from "../../core/types";
-import { Pages } from "./Pages";
+import { PageKit } from "@tiptap-pro/extension-pages-pagekit";
 
 /**
- * Integrates the Pages extension into the standard editor module system.
- * Handles real page overflow detection and visual page separation using
- * ProseMirror widget decorations — content flows to the next page
- * automatically, like Microsoft Word.
- *
- * Note: PageBreak node registration is intentionally left to wordExportModule
- * to avoid name conflicts (both use the "pageBreak" node name).
+ * Integrates TipTap Pro's PageKit (Pages + TableKit + PageBreak) into the
+ * standard editor module system. PageKit owns the "pageBreak" node — other
+ * modules (e.g. word-export) must not register their own node with that name.
  */
 export const pagesModule: EditorExtensionModule = {
   id: "pages",
   name: "Pages",
-  description: "A4 page layout with automatic overflow pagination.",
+  description: "A4 page layout with automatic overflow pagination, headers, footers, and page-aware tables.",
 
   tiptap: () => [
-    Pages.configure({
-      pageFormat: "A4",
-      margin: { top: 60, right: 80, bottom: 60, left: 80 },
-      pageGap: 40,
-      pageGapBackground: "#f1f1ef",
-      headerHeight: 0,
-      footerHeight: 0,
-      header: "",
-      footer: "",
-      zoom: 1,
+    PageKit.configure({
+      pages: {
+        pageFormat: "A4",
+        header: "",
+        footer: "",
+        pageGap: 40,
+        pageGapBackground: "#f1f1ef",
+        zoom: 1,
+      },
+      table: { table: {}, tableCell: {}, tableHeader: {}, tableRow: {} },
+      pagebreak: { label: "Page break", nextNodeType: "paragraph", HTMLAttributes: {} },
     }),
   ],
 };
