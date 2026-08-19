@@ -127,10 +127,13 @@ export const BlockAudit = Extension.create<BlockAuditOptions>({
           if (isRemote) return null;
 
           // Collect the new-doc position ranges that the transactions'
-          // step maps actually touched. Any audited node whose own
-          // range intersects one of these touched ranges is treated as
-          // "modified" this turn. Nodes outside the touched ranges are
-          // unaffected and we leave their modifiedAt alone.
+          // step maps actually touched. Only audited nodes overlapping
+          // one of these ranges are stamped this turn — nodes elsewhere
+          // in the document (including legacy content that has never
+          // been stamped) are left alone until an edit actually reaches
+          // them. Walking only the touched ranges via `nodesBetween`
+          // also keeps this O(touched content) instead of O(document
+          // size) on every keystroke.
           const touched: Array<{ from: number; to: number }> = [];
           for (const tr of transactions) {
             tr.mapping.maps.forEach((stepMap) => {
@@ -139,51 +142,52 @@ export const BlockAudit = Extension.create<BlockAuditOptions>({
               });
             });
           }
-
-          const intersectsTouched = (from: number, to: number) =>
-            touched.some((r) => r.from <= to && r.to >= from);
+          if (touched.length === 0) return null;
 
           const user = getUser();
           const now = Date.now();
           const tr = newState.tr;
           let changed = false;
+          const stamped = new Set<number>();
+          const docSize = newState.doc.content.size;
 
-          newState.doc.descendants((node: PMNode, pos: number) => {
-            if (!audited.has(node.type.name)) return true;
+          for (const { from, to } of touched) {
+            const safeFrom = Math.max(0, Math.min(from, docSize));
+            const safeTo = Math.max(safeFrom, Math.min(to, docSize));
 
-            const attrs = node.attrs as Partial<BlockAuditAttrs>;
-            const nodeFrom = pos;
-            const nodeTo = pos + node.nodeSize;
+            newState.doc.nodesBetween(safeFrom, safeTo, (node: PMNode, pos: number) => {
+              if (!audited.has(node.type.name)) return true;
+              if (stamped.has(pos)) return true;
+              stamped.add(pos);
 
-            // Case 1: brand-new node (no createdAt yet) → stamp create+modify.
-            if (!attrs.createdAt) {
-              tr.setNodeMarkup(pos, undefined, {
-                ...node.attrs,
-                createdBy:      user.id,
-                createdByName:  user.name,
-                createdAt:      now,
-                modifiedBy:     user.id,
-                modifiedByName: user.name,
-                modifiedAt:     now,
-              });
+              const attrs = node.attrs as Partial<BlockAuditAttrs>;
+
+              // Case 1: never stamped before (brand-new node, or legacy
+              // content touched for the first time) → stamp create+modify.
+              if (!attrs.createdAt) {
+                tr.setNodeMarkup(pos, undefined, {
+                  ...node.attrs,
+                  createdBy:      user.id,
+                  createdByName:  user.name,
+                  createdAt:      now,
+                  modifiedBy:     user.id,
+                  modifiedByName: user.name,
+                  modifiedAt:     now,
+                });
+              } else {
+                // Case 2: existing node whose own range was touched by a
+                // step → bump modifiedBy/At only.
+                tr.setNodeMarkup(pos, undefined, {
+                  ...node.attrs,
+                  modifiedBy:     user.id,
+                  modifiedByName: user.name,
+                  modifiedAt:     now,
+                });
+              }
               changed = true;
               return true;
-            }
-
-            // Case 2: existing node whose own range was touched by a
-            // step → bump modifiedBy/At. We don't recurse into children
-            // here because each child gets its own descendants visit.
-            if (intersectsTouched(nodeFrom, nodeTo)) {
-              tr.setNodeMarkup(pos, undefined, {
-                ...node.attrs,
-                modifiedBy:     user.id,
-                modifiedByName: user.name,
-                modifiedAt:     now,
-              });
-              changed = true;
-            }
-            return true;
-          });
+            });
+          }
 
           if (!changed) return null;
           tr.setMeta(STAMP_META, true);
