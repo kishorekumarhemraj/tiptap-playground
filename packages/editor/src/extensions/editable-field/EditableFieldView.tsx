@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   NodeViewContent,
   NodeViewWrapper,
@@ -40,6 +40,12 @@ export function EditableFieldView({
   const [draftInstruction, setDraftInstruction] = useState<string>(
     instruction ?? "",
   );
+
+  // Keep the input in step with external attribute changes (collaborator
+  // edit, version restore, undo/redo) rather than showing a stale draft.
+  useEffect(() => {
+    setDraftInstruction(instruction ?? "");
+  }, [instruction]);
 
   return (
     <NodeViewWrapper

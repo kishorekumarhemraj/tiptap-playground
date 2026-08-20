@@ -5,6 +5,7 @@ import type { PermissionPolicy, PolicyContext } from "../../core/policy";
 import type { EditorEventBus } from "../../core/events";
 import type { AuditLog } from "../../drivers/audit-log";
 import type { EditorMode } from "../../core/types";
+import { UNIQUE_ID_META } from "../node-ids";
 import {
   blockDescriptorOf,
   evaluateEditability,
@@ -113,6 +114,12 @@ export const TemplateStructureGuard =
             // whose own guard already validated. Local guards can't
             // veto without diverging the shared state.
             if (tr.getMeta("y-sync$") || tr.getMeta("y-undo$")) return true;
+
+            // Node-id assignment/repair is machine bookkeeping, not a
+            // user edit. Vetoing it here would leave pasted content in
+            // a mutable section permanently id-less, because the id
+            // write lands on a node the guard considers frozen.
+            if (tr.getMeta(UNIQUE_ID_META)) return true;
 
             const policy = options.policy;
             const ctx = options.getPolicyContext?.();
