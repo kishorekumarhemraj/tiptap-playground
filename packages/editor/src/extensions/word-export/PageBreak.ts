@@ -1,43 +1,6 @@
-import { Node } from "@tiptap/core";
-
-declare module "@tiptap/core" {
-  interface Commands<ReturnType> {
-    pageBreak: {
-      insertPageBreak: () => ReturnType;
-      setPageBreak: () => ReturnType;
-    };
-  }
-}
-
-export const PageBreakNode = Node.create({
-  name: "pageBreak",
-  group: "block",
-  atom: true,
-
-  parseHTML() {
-    return [{ tag: 'div[data-type="page-break"]' }];
-  },
-
-  renderHTML() {
-    return [
-      "div",
-      {
-        "data-type": "page-break",
-        class: "tpe-page-break-node",
-        contenteditable: "false",
-      },
-      ["span", {}, "Page Break"],
-    ];
-  },
-
-  addCommands() {
-    return {
-      insertPageBreak:
-        () =>
-        ({ chain }) =>
-          chain()
-            .insertContent({ type: this.name })
-            .run(),
-    };
-  },
-});
+// The `pageBreak` node lives in `extensions/pages/PageBreak.ts` — it's the
+// single source of truth for that node name (see the comment there for why
+// two independent `Node.create({ name: "pageBreak" })` configs is a schema
+// hazard). This module re-exports it under its original name so existing
+// imports of `PageBreakNode` from `word-export` keep working.
+export { PageBreak as PageBreakNode } from "../pages/PageBreak";

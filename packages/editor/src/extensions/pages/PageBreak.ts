@@ -1,10 +1,33 @@
 import { Node, mergeAttributes } from "@tiptap/core";
 import type { CommandProps } from "@tiptap/core";
 
+declare module "@tiptap/core" {
+  interface Commands<ReturnType> {
+    pageBreak: {
+      /** Insert a page break at the current selection. */
+      setPageBreak: () => ReturnType;
+      /** Alias for `setPageBreak` — kept so callers written against the
+       *  word-export module's original command name keep working. */
+      insertPageBreak: () => ReturnType;
+    };
+  }
+}
+
 /**
  * Block-level atom node that forces a hard page break at the current
  * position. Renders as a labelled divider in the editor; in print/page
- * view the pagination plugin treats this node as a mandatory break.
+ * view the pagination plugin treats this node as a mandatory break, and
+ * the Word exporter maps it 1:1 to a docx `PageBreak` run (keyed off
+ * `node.type.name === "pageBreak"` in the JSON, not this DOM shape).
+ *
+ * This is the single source of truth for the `pageBreak` node name.
+ * `word-export/PageBreak.ts` re-exports this as `PageBreakNode` rather
+ * than declaring a second `Node.create({ name: "pageBreak" })` — two
+ * independent node configs sharing one ProseMirror node name is a schema
+ * hazard: whichever ends up later in an editor's `extensions` array
+ * silently wins, discarding the other's commands/attrs/DOM shape with no
+ * error. `PageKit` (this module) and `wordExportModule` (word-export/
+ * index.ts) can therefore both be included in the same editor safely.
  */
 export const PageBreak = Node.create<{ label: string }>({
   name: "pageBreak",
@@ -34,11 +57,14 @@ export const PageBreak = Node.create<{ label: string }>({
   },
 
   addCommands() {
+    const insert =
+      () =>
+      ({ chain }: CommandProps) =>
+        chain().insertContent({ type: this.name }).run();
+
     return {
-      setPageBreak:
-        () =>
-        ({ chain }: CommandProps) =>
-          chain().insertContent({ type: this.name }).run(),
+      setPageBreak: insert,
+      insertPageBreak: insert,
     };
   },
 

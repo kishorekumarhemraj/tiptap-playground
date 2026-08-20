@@ -7,8 +7,12 @@ import { Pages } from "./Pages";
  * ProseMirror widget decorations — content flows to the next page
  * automatically, like Microsoft Word.
  *
- * Note: PageBreak node registration is intentionally left to wordExportModule
- * to avoid name conflicts (both use the "pageBreak" node name).
+ * Note: PageBreak node registration is left to wordExportModule so the
+ * `pageBreak` node is registered exactly once in `defaultExtensionModules`.
+ * Both modules resolve to the same underlying node definition
+ * (`extensions/pages/PageBreak.ts`), so this is just about avoiding a
+ * redundant duplicate registration, not a schema-collision workaround —
+ * see the comment on `PageBreak` for why that used to be a real hazard.
  */
 export const pagesModule: EditorExtensionModule = {
   id: "pages",

@@ -3,6 +3,7 @@ import { coreFormattingModule } from "./core-formatting";
 import { sectionModule } from "./section";
 import { editableFieldModule } from "./editable-field";
 import { fieldModule } from "./field";
+import { nodeIdsModule } from "./node-ids";
 import { templateGuardModule } from "./template-guard";
 import { blockInstructionModule } from "./block-instruction";
 import { blockAuditModule } from "./block-audit";
@@ -34,6 +35,9 @@ export const defaultExtensionModules: EditorExtensionModule[] = [
   sectionModule,
   editableFieldModule,
   fieldModule,
+  // Must follow the three node modules above — it supplies their shared
+  // `id` attribute and keeps it unique across copy/paste.
+  nodeIdsModule,
   templateGuardModule,
   blockInstructionModule,
   blockAuditModule,
@@ -58,6 +62,7 @@ export {
   sectionModule,
   editableFieldModule,
   fieldModule,
+  nodeIdsModule,
   templateGuardModule,
   blockInstructionModule,
   blockAuditModule,

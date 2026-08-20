@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   NodeViewContent,
   NodeViewWrapper,
   type NodeViewProps,
 } from "@tiptap/react";
-import { TextSelection } from "@tiptap/pm/state";
 import type { SectionExtensionStorage } from "./Section";
 import styles from "./SectionView.module.css";
 
@@ -113,6 +112,37 @@ export function SectionView({
   const [draftTitle,       setDraftTitle]       = useState<string>(title ?? "");
   const [draftInstruction, setDraftInstruction] = useState<string>(instruction ?? "");
 
+  // Re-sync the drafts when the node's attributes change from outside
+  // this input — a collaborator's edit, a version restore, or undo/redo.
+  // Without this the input keeps showing a stale value forever. (The
+  // field NodeView already does this for its value; sections did not.)
+  useEffect(() => { setDraftTitle(title ?? ""); }, [title]);
+  useEffect(() => { setDraftInstruction(instruction ?? ""); }, [instruction]);
+
+  // Own DOM handle for the title input. Previously this was found with
+  // `document.querySelector('[data-section-id=...]')`, which returns the
+  // *first* match in the document — so with a duplicated section id it
+  // focused the wrong section's input.
+  const titleInputRef = useRef<HTMLInputElement | null>(null);
+
+  /** Resolve this node's current position; null if it has been removed. */
+  const currentPos = (): number | null => {
+    const pos = getPos();
+    return typeof pos === "number" ? pos : null;
+  };
+
+  // Ask the policy whether the lock toggle is permitted, so the control
+  // can be disabled rather than silently refusing on click. Mirrors the
+  // pattern FieldView uses for `canChangeFieldValue`.
+  const canSetMutable = (() => {
+    const ctx = storage?.getPolicyContext?.();
+    if (!storage?.policy || !ctx) return true;
+    return storage.policy.canModifyStructure({
+      ...ctx,
+      container: { type: "doc", id: null, attrs: {} },
+    }).allowed;
+  })();
+
   return (
     <NodeViewWrapper
       as="section"
@@ -133,6 +163,7 @@ export function SectionView({
           <div className={styles.titleArea}>
             <SectionIcon />
             <input
+              ref={titleInputRef}
               className={styles.titleInput}
               type="text"
               value={draftTitle}
@@ -155,15 +186,8 @@ export function SectionView({
               title="Edit section title"
               aria-label="Edit section title"
               onClick={() => {
-                // Focus the title input in this section header
-                const wrapper = document.querySelector(
-                  `[data-section-id="${sectionId}"]`,
-                );
-                const input = wrapper?.querySelector(
-                  `.${styles.titleInput}`,
-                ) as HTMLInputElement | null;
-                input?.focus();
-                input?.select();
+                titleInputRef.current?.focus();
+                titleInputRef.current?.select();
               }}
             >
               <PenIcon />
@@ -175,19 +199,9 @@ export function SectionView({
               title="Add paragraph inside section"
               aria-label="Add paragraph"
               onClick={() => {
-                // Insert a paragraph at the end of this section
-                const pos = getPos();
-                if (typeof pos !== "number") return;
-                const sectionNode = editor.state.doc.nodeAt(pos);
-                if (!sectionNode) return;
-                const insertPos = pos + sectionNode.nodeSize - 1;
-                const paragraph = editor.state.schema.nodes.paragraph?.create();
-                if (!paragraph) return;
-                const tr = editor.state.tr.insert(insertPos, paragraph);
-                // Place cursor in the new paragraph
-                tr.setSelection(TextSelection.create(tr.doc, insertPos + 1));
-                editor.view.dispatch(tr);
-                editor.view.focus();
+                const pos = currentPos();
+                if (pos === null) return;
+                editor.chain().appendParagraphToSection(pos).focus().run();
               }}
             >
               <PlusIcon />
@@ -198,16 +212,9 @@ export function SectionView({
               title="Delete section"
               aria-label="Delete section"
               onClick={() => {
-                // Delete this section
-                const pos = getPos();
-                if (typeof pos !== "number") return;
-                const sectionNode = editor.state.doc.nodeAt(pos);
-                if (!sectionNode) return;
-                const tr = editor.state.tr.delete(
-                  pos,
-                  pos + sectionNode.nodeSize,
-                );
-                editor.view.dispatch(tr);
+                const pos = currentPos();
+                if (pos === null) return;
+                editor.commands.deleteSection(pos);
               }}
             >
               <TrashIcon />
@@ -232,11 +239,21 @@ export function SectionView({
             type="button"
             className={`${styles.docLock} ${mutableContent ? styles.docLockEditable : styles.docLockLocked}`}
             contentEditable={false}
-            title={mutableContent ? "Lock section — prevent changes to structure" : "Unlock section — allow adding/removing content"}
+            disabled={!canSetMutable}
+            aria-disabled={!canSetMutable}
+            title={
+              !canSetMutable
+                ? "Only a template author can change whether this section is editable"
+                : mutableContent
+                  ? "Lock section — prevent changes to structure"
+                  : "Unlock section — allow adding/removing content"
+            }
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              updateAttributes({ mutableContent: !mutableContent });
+              const pos = currentPos();
+              if (pos === null) return;
+              editor.commands.setSectionMutable(pos, !mutableContent);
             }}
           >
             {mutableContent ? <LockOpenIcon size={12} /> : <LockClosedIcon size={12} />}

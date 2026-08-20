@@ -7,7 +7,20 @@ export const sectionModule: EditorExtensionModule = {
   name: "Section container",
   description:
     "Block-level container for grouping content into named regions. Sections carry a title, an instruction, and a `mutableContent` flag that decides whether end users may add blocks inside the section in document mode.",
-  tiptap: (ctx) => [Section.configure({ editorMode: ctx.mode })],
+  tiptap: (ctx) => [
+    Section.configure({
+      editorMode: ctx.mode,
+      policy: ctx.policy,
+      getPolicyContext: () => ({
+        user: ctx.user,
+        documentId: ctx.documentId,
+        claims: ctx.claims,
+        mode: ctx.mode,
+      }),
+      events: ctx.events,
+      audit: ctx.drivers.auditLog,
+    }),
+  ],
   toolbar: (ctx) => {
     // Template-only — hidden in document mode (REQ-TA-12, REQ-TA-13)
     if (ctx.mode !== "template") return [];

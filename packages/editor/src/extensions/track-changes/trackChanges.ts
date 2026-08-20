@@ -8,6 +8,7 @@ import type {
 } from "../../core/policy";
 import type { EditorEventBus } from "../../core/events";
 import type { AuditLog } from "../../drivers/audit-log";
+import { UNIQUE_ID_META } from "../node-ids";
 
 export interface TrackChangesAuthor {
   id: string;
@@ -457,9 +458,15 @@ export const TrackChanges = Extension.create<
             return null;
           }
 
-          // Skip transactions we (or our commands) initiated.
+          // Skip transactions we (or our commands) initiated, and
+          // node-id assignment/repair — the latter rewrites a node's
+          // attributes, which would otherwise be marked as an authored
+          // insertion covering that node's whole text.
           const interesting = transactions.filter(
-            (tr) => tr.docChanged && !tr.getMeta(SUPPRESS_META),
+            (tr) =>
+              tr.docChanged &&
+              !tr.getMeta(SUPPRESS_META) &&
+              !tr.getMeta(UNIQUE_ID_META),
           );
           if (interesting.length === 0) return null;
 

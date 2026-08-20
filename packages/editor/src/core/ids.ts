@@ -3,9 +3,11 @@
  * fields, field instances). Uses `crypto.randomUUID` when available
  * and falls back to a base36 timestamp + random suffix elsewhere.
  *
- * Node ids are author-generated once at insert time and preserved
- * verbatim through copy/paste, version snapshots, and template →
- * document instantiation.
+ * Node ids are minted once per node and preserved through version
+ * snapshots, drag-reorder, and template → document instantiation. They
+ * are deliberately NOT preserved when a node is *copied*: the `node-ids`
+ * module mints a fresh id for pasted duplicates so that two nodes never
+ * share one (block ids flow into policy decisions and audit entries).
  */
 export function generateNodeId(prefix: string = "n"): string {
   const cryptoObj =

@@ -1,7 +1,6 @@
 import { Node, mergeAttributes } from "@tiptap/core";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 import { FieldView } from "./FieldView";
-import { generateNodeId } from "../../core/ids";
 import type { EditorMode } from "../../core/types";
 import type { FieldRegistry } from "../../drivers/field-registry";
 import type { PermissionPolicy, PolicyContext } from "../../core/policy";
@@ -98,11 +97,8 @@ export const Field = Node.create<FieldExtensionOptions, FieldExtensionStorage>({
 
   addAttributes() {
     return {
-      id: {
-        default: null as string | null,
-        parseHTML: (el) => el.getAttribute("data-id"),
-        renderHTML: (attrs) => (attrs.id ? { "data-id": attrs.id } : {}),
-      },
+      // `id` is supplied globally by the `node-ids` module — see
+      // `extensions/node-ids/index.ts`.
       fieldId: {
         default: null as string | null,
         parseHTML: (el) => el.getAttribute("data-field-id"),
@@ -148,8 +144,8 @@ export const Field = Node.create<FieldExtensionOptions, FieldExtensionStorage>({
       insertField:
         (attrs) =>
         ({ commands }) => {
-          const target: FieldAttrs = {
-            id: generateNodeId("fld"),
+          // `id` omitted — assigned by the node-ids module.
+          const target: Omit<FieldAttrs, "id"> = {
             value: null,
             ...attrs,
           };

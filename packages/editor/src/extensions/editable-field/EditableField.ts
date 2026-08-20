@@ -1,11 +1,13 @@
 import { Node, mergeAttributes } from "@tiptap/core";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 import { EditableFieldView } from "./EditableFieldView";
-import { generateNodeId } from "../../core/ids";
 import type { EditorMode } from "../../core/types";
 
 export interface EditableFieldAttrs {
-  /** Stable per-instance id, preserved across copy/paste & versioning. */
+  /**
+   * Stable per-instance id. Assigned and kept unique by the `node-ids`
+   * module — a pasted copy gets a fresh id.
+   */
   id: string;
   /** Optional one-line guidance shown above the editable region. */
   instruction: string | null;
@@ -69,11 +71,8 @@ export const EditableField = Node.create<
 
   addAttributes() {
     return {
-      id: {
-        default: null as string | null,
-        parseHTML: (el) => el.getAttribute("data-id"),
-        renderHTML: (attrs) => (attrs.id ? { "data-id": attrs.id } : {}),
-      },
+      // `id` is supplied globally by the `node-ids` module — see
+      // `extensions/node-ids/index.ts`.
       instruction: {
         default: null as string | null,
         parseHTML: (el) => el.getAttribute("data-instruction"),
@@ -106,8 +105,8 @@ export const EditableField = Node.create<
       setEditableField:
         (attrs = {}) =>
         ({ commands }) => {
-          const target: EditableFieldAttrs = {
-            id: generateNodeId("ef"),
+          // `id` omitted — assigned by the node-ids module.
+          const target: Omit<EditableFieldAttrs, "id"> = {
             instruction: null,
             placeholder: null,
             ...attrs,

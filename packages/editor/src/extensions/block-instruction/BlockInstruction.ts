@@ -238,8 +238,11 @@ export const BlockInstruction = Extension.create<{ mode: EditorMode }>({
           decorations(state) {
             return instructionKey.getState(state) ?? DecorationSet.empty;
           },
-          attributes(state) {
+          attributes(state): Record<string, string> {
             // Re-evaluates on every transaction. If instructions are hidden, add the CSS class.
+            // The explicit return type is required: without it TS infers
+            // `{} | { class: string }`, and the bare `{}` branch is not
+            // assignable to ProseMirror's `{ [name: string]: string }`.
             const show = editor.storage.blockInstruction?.showInstructions ?? true;
             return show ? {} : { class: "tpe-instructions-hidden" };
           },
